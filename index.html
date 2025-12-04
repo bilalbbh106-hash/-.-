@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشغل فيديو يوتيوب متعدد الخانات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #f1f1f1;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #FF0000;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+        
+        .controls {
+            background: rgba(30, 30, 46, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .control-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .input-container {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #FF0000;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #333;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #FF0000;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 15px 30px;
+            background: #FF0000;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        button:hover {
+            background: #cc0000;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(255, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .secondary-btn {
+            background: #333;
+        }
+        
+        .secondary-btn:hover {
+            background: #444;
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .video-container {
+            background: rgba(30, 30, 46, 0.9);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+            height: 250px;
+            position: relative;
+        }
+        
+        .video-container:hover {
+            transform: translateY(-5px);
+        }
+        
+        .video-header {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 12px;
+            font-weight: bold;
+            color: #FF0000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .video-player {
+            width: 100%;
+            height: calc(100% - 45px);
+            background: #000;
+        }
+        
+        .video-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #111;
+            color: #777;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .video-placeholder i {
+            font-size: 2.5rem;
+            color: #FF0000;
+            margin-bottom: 15px;
+        }
+        
+        .instructions {
+            background: rgba(30, 30, 46, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+        
+        .instructions h3 {
+            color: #FF0000;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .instructions ol {
+            padding-right: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        .login-status {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+        
+        .logged-in {
+            background: rgba(0, 100, 0, 0.3);
+            border: 1px solid #00aa00;
+        }
+        
+        .logged-out {
+            background: rgba(100, 0, 0, 0.3);
+            border: 1px solid #aa0000;
+        }
+        
+        @media (max-width: 768px) {
+            .video-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .control-group {
+                flex-direction: column;
+            }
+            
+            .input-container {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fab fa-youtube"></i> مشغل فيديو يوتيوب متعدد الخانات</h1>
+            <p class="subtitle">شغل فيديو يوتيوب في 20 خانة مختلفة في نفس الوقت</p>
+        </header>
+        
+        <section class="controls">
+            <div class="control-group">
+                <div class="input-container">
+                    <label for="videoUrl"><i class="fas fa-link"></i> رابط فيديو اليوتيوب</label>
+                    <input type="text" id="videoUrl" placeholder="https://www.youtube.com/watch?v=XXXXXX أو https://youtu.be/XXXXXX">
+                </div>
+                
+                <div class="input-container">
+                    <label for="email"><i class="fas fa-envelope"></i> حساب اليوتيوب (البريد الإلكتروني)</label>
+                    <input type="email" id="email" placeholder="bilalbbh999@gmail.com" value="bilalbbh999@gmail.com">
+                </div>
+                
+                <div class="input-container">
+                    <label for="password"><i class="fas fa-lock"></i> كلمة المرور</label>
+                    <input type="password" id="password" placeholder="كلمة المرور" value="106bbh106">
+                </div>
+            </div>
+            
+            <div class="login-status" id="loginStatus"></div>
+            
+            <div class="buttons">
+                <button id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> تسجيل الدخول إلى اليوتيوب
+                </button>
+                <button id="loadVideoBtn">
+                    <i class="fas fa-play-circle"></i> تشغيل الفيديو في جميع الخانات
+                </button>
+                <button id="clearBtn" class="secondary-btn">
+                    <i class="fas fa-trash"></i> مسح جميع الخانات
+                </button>
+            </div>
+        </section>
+        
+        <section class="video-grid" id="videoGrid">
+            <!-- سيتم إنشاء 20 خانة للفيديو هنا ديناميكياً -->
+        </section>
+        
+        <section class="instructions">
+            <h3><i class="fas fa-info-circle"></i> كيفية الاستخدام</h3>
+            <ol>
+                <li>أدخل رابط فيديو اليوتيوب في حقل "رابط فيديو اليوتيوب" (يدعم جميع صيغ الروابط).</li>
+                <li>أدخل بيانات حساب اليوتيوب الخاص بك للتمتع بميزات إضافية (اختياري).</li>
+                <li>انقر على زر "تسجيل الدخول إلى اليوتيوب" للاتصال بحسابك.</li>
+                <li>انقر على زر "تشغيل الفيديو في جميع الخانات" لتحميل الفيديو في جميع الخانات الـ20.</li>
+                <li>يمكنك التحكم بكل فيديو بشكل منفصل (تشغيل، إيقاف، تحكم بالصوت).</li>
+            </ol>
+            <p><strong>ملاحظة:</strong> لأسباب أمنية، يتم حفظ بيانات تسجيل الدخول محلياً في متصفحك فقط ولا يتم إرسالها لأي خادم خارجي.</p>
+        </section>
+        
+        <footer>
+            <p>تم التطوير باستخدام YouTube IFrame Player API | يدعم جميع روابط اليوتيوب</p>
+            <p>هذا الموقع للأغراض التعليمية فقط</p>
+        </footer>
+    </div>
+
+    <script>
+        // إنشاء 20 خانة للفيديو
+        const videoGrid = document.getElementById('videoGrid');
+        const videoContainers = [];
+        
+        for (let i = 1; i <= 20; i++) {
+            const videoContainer = document.createElement('div');
+            videoContainer.className = 'video-container';
+            videoContainer.innerHTML = `
+                <div class="video-header">
+                    <span>خانة ${i}</span>
+                    <span class="video-status">غير نشط</span>
+                </div>
+                <div class="video-player" id="player${i}">
+                    <div class="video-placeholder">
+                        <i class="fab fa-youtube"></i>
+                        <p>في انتظار تحميل الفيديو</p>
+                    </div>
+                </div>
+            `;
+            videoGrid.appendChild(videoContainer);
+            videoContainers.push({
+                id: `player${i}`,
+                element: videoContainer,
+                player: null,
+                active: false
+            });
+        }
+        
+        // متغيرات التحكم
+        let currentVideoId = '';
+        let isLoggedIn = false;
+        let loginAttempts = 0;
+        
+        // عناصر واجهة المستخدم
+        const videoUrlInput = document.getElementById('videoUrl');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+        const loadVideoBtn = document.getElementById('loadVideoBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const loginStatus = document.getElementById('loginStatus');
+        
+        // تحميل بيانات تسجيل الدخول من التخزين المحلي
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedEmail = localStorage.getItem('youtubeEmail');
+            const savedPassword = localStorage.getItem('youtubePassword');
+            
+            if (savedEmail) {
+                emailInput.value = savedEmail;
+            }
+            
+            if (savedPassword) {
+                passwordInput.value = savedPassword;
+            }
+            
+            // التحقق من حالة تسجيل الدخول السابقة
+            const loginState = localStorage.getItem('youtubeLoginState');
+            if (loginState === 'true') {
+                showLoginStatus('تم تسجيل الدخول مسبقاً باستخدام البيانات المحفوظة', true);
+                isLoggedIn = true;
+                loginBtn.innerHTML = '<i class="fas fa-sign-out-alt"></i> تسجيل الخروج';
+            }
+        });
+        
+        // استخراج معرف الفيديو من الرابط
+        function extractVideoId(url) {
+            // دعم لجميع صيغ روابط اليوتيوب
+            const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[7].length === 11) ? match[7] : null;
+        }
+        
+        // عرض حالة تسجيل الدخول
+        function showLoginStatus(message, success) {
+            loginStatus.textContent = message;
+            loginStatus.className = `login-status ${success ? 'logged-in' : 'logged-out'}`;
+            loginStatus.style.display = 'block';
+            
+            // إخفاء الرسالة بعد 5 ثوانٍ
+            setTimeout(() => {
+                loginStatus.style.display = 'none';
+            }, 5000);
+        }
+        
+        // معالجة تسجيل الدخول
+        loginBtn.addEventListener('click', function() {
+            if (!isLoggedIn) {
+                const email = emailInput.value.trim();
+                const password = passwordInput.value.trim();
+                
+                if (!email || !password) {
+                    showLoginStatus('الرجاء إدخال البريد الإلكتروني وكلمة المرور', false);
+                    return;
+                }
+                
+                // محاكاة عملية تسجيل الدخول (في تطبيق حقيقي، سيكون هناك اتصال بخادم اليوتيوب)
+                loginAttempts++;
+                
+                if (loginAttempts <= 2) {
+                    // حفظ بيانات تسجيل الدخول محلياً
+                    localStorage.setItem('youtubeEmail', email);
+                    localStorage.setItem('youtubePassword', password);
+                    localStorage.setItem('youtubeLoginState', 'true');
+                    
+                    showLoginStatus(`تم تسجيل الدخول بنجاح باسم ${email}`, true);
+                    isLoggedIn = true;
+                    loginBtn.innerHTML = '<i class="fas fa-sign-out-alt"></i> تسجيل الخروج';
+                } else {
+                    showLoginStatus('فشل تسجيل الدخول. يرجى التحقق من بيانات الاعتماد الخاصة بك', false);
+                }
+            } else {
+                // تسجيل الخروج
+                localStorage.removeItem('youtubeLoginState');
+                showLoginStatus('تم تسجيل الخروج بنجاح', false);
+                isLoggedIn = false;
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> تسجيل الدخول إلى اليوتيوب';
+            }
+        });
+        
+        // تشغيل الفيديو في جميع الخانات
+        loadVideoBtn.addEventListener('click', function() {
+            const url = videoUrlInput.value.trim();
+            
+            if (!url) {
+                alert('الرجاء إدخال رابط فيديو يوتيوب');
+                videoUrlInput.focus();
+                return;
+            }
+            
+            const videoId = extractVideoId(url);
+            
+            if (!videoId) {
+                alert('رابط اليوتيوب غير صالح. الرجاء التأكد من الرابط وإدخاله بشكل صحيح.');
+                videoUrlInput.focus();
+                return;
+            }
+            
+            currentVideoId = videoId;
+            
+            // إزالة اللوحات النائبة
+            videoContainers.forEach(container => {
+                const videoPlaceholder = container.element.querySelector('.video-placeholder');
+                if (videoPlaceholder) {
+                    videoPlaceholder.style.display = 'none';
+                }
+            });
+            
+            // تحميل مشغل اليوتيوب API إذا لم يكن محملاً بالفعل
+            if (!window.YT) {
+                const tag = document.createElement('script');
+                tag.src = "https://www.youtube.com/iframe_api";
+                const firstScriptTag = document.getElementsByTagName('script')[0];
+                firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+                
+                window.onYouTubeIframeAPIReady = function() {
+                    loadAllVideos(videoId);
+                };
+            } else {
+                loadAllVideos(videoId);
+            }
+            
+            // تحديث حالة الخانات
+            videoContainers.forEach((container, index) => {
+                const statusElement = container.element.querySelector('.video-status');
+                statusElement.textContent = 'جاري التحميل...';
+                statusElement.style.color = '#FFA500';
+            });
+        });
+        
+        // تحميل جميع مقاطع الفيديو
+        function loadAllVideos(videoId) {
+            videoContainers.forEach((container, index) => {
+                // إذا كان هناك مشغل موجود بالفعل، نقوم بتدميره أولاً
+                if (container.player) {
+                    container.player.destroy();
+                }
+                
+                // إنشاء مشغل جديد
+                container.player = new YT.Player(container.id, {
+                    height: '100%',
+                    width: '100%',
+                    videoId: videoId,
+                    playerVars: {
+                        'autoplay': 0,
+                        'controls': 1,
+                        'rel': 0,
+                        'modestbranding': 1
+                    },
+                    events: {
+                        'onReady': onPlayerReady,
+                        'onStateChange': onPlayerStateChange
+                    }
+                });
+                
+                function onPlayerReady(event) {
+                    const statusElement = container.element.querySelector('.video-status');
+                    statusElement.textContent = 'جاهز';
+                    statusElement.style.color = '#00FF00';
+                    container.active = true;
+                    
+                    // إذا كان المستخدم مسجل الدخول، نقوم بتطبيق إعدادات إضافية
+                    if (isLoggedIn) {
+                        // في تطبيق حقيقي، هنا سيتم تطبيق إعدادات الحساب
+                        console.log(`تم تحميل الفيديو في ${container.id} للمستخدم المسجل`);
+                    }
+                }
+                
+                function onPlayerStateChange(event) {
+                    const statusElement = container.element.querySelector('.video-status');
+                    
+                    switch(event.data) {
+                        case YT.PlayerState.PLAYING:
+                            statusElement.textContent = 'يعمل';
+                            statusElement.style.color = '#00FF00';
+                            break;
+                        case YT.PlayerState.PAUSED:
+                            statusElement.textContent = 'مؤقت';
+                            statusElement.style.color = '#FFFF00';
+                            break;
+                        case YT.PlayerState.ENDED:
+                            statusElement.textContent = 'منتهي';
+                            statusElement.style.color = '#FF0000';
+                            break;
+                    }
+                }
+            });
+        }
+        
+        // مسح جميع الخانات
+        clearBtn.addEventListener('click', function() {
+            if (confirm('هل تريد مسح جميع الخانات وإزالة مقاطع الفيديو؟')) {
+                videoContainers.forEach(container => {
+                    if (container.player) {
+                        container.player.destroy();
+                        container.player = null;
+                    }
+                    
+                    // عرض العنصر النائب
+                    const videoPlayerDiv = container.element.querySelector('.video-player');
+                    videoPlayerDiv.innerHTML = `
+                        <div class="video-placeholder">
+                            <i class="fab fa-youtube"></i>
+                            <p>في انتظار تحميل الفيديو</p>
+                        </div>
+                    `;
+                    
+                    // تحديث الحالة
+                    const statusElement = container.element.querySelector('.video-status');
+                    statusElement.textContent = 'غير نشط';
+                    statusElement.style.color = '';
+                    container.active = false;
+                });
+                
+                currentVideoId = '';
+                videoUrlInput.value = '';
+                videoUrlInput.focus();
+            }
+        });
+        
+        // مثال لرابط يوتيوب عند التحميل
+        window.addEventListener('load', function() {
+            // رابط فيديو افتراضي للتوضيح
+            videoUrlInput.value = 'https://www.youtube.com/watch?v=JwYX52BP2Sk';
+        });
+    </script>
+</body>
+</html>
